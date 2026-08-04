@@ -156,7 +156,7 @@ GitHub:
 https://github.com/chintasankarraj
 
 LinkedIn:
-(Add your LinkedIn URL)
+https://www.linkedin.com/in/chintasankarraj/
 
 ---
 
