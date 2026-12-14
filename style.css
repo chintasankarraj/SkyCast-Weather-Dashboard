@@ -13,9 +13,9 @@
 
     --glass-bg: rgba(12, 18, 34, 0.44);
     --glass-bg-elevated: rgba(15, 23, 42, 0.56);
-    --glass-card-bg: rgba(255, 255, 255, 0.065);
-    --glass-card-hover: rgba(255, 255, 255, 0.11);
-    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-card-bg: rgba(10, 16, 34, 0.48);
+    --glass-card-hover: rgba(15, 23, 42, 0.6);
+    --glass-border: rgba(255, 255, 255, 0.15);
     --glass-highlight: rgba(255, 255, 255, 0.18);
 
     --accent: #60a5fa;
@@ -156,13 +156,7 @@ body {
     position: relative;
     width: min(1240px, 100%);
     margin: 0 auto;
-    padding: 28px;
-    border-radius: var(--radius-xl);
-    background: var(--glass-bg);
-    backdrop-filter: blur(26px) saturate(140%);
-    -webkit-backdrop-filter: blur(26px) saturate(140%);
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--shadow-panel), inset 0 1px 0 var(--glass-highlight);
+    padding: 4px 0;
     animation: shellEntrance 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -216,14 +210,16 @@ body {
     font-weight: 800;
     letter-spacing: -0.02em;
     line-height: 1.1;
+    text-shadow: 0 2px 12px rgba(2, 6, 23, 0.45);
 }
 
 .tagline {
     font-size: 0.76rem;
-    color: var(--text-muted);
+    color: var(--text-secondary);
     letter-spacing: 0.04em;
     text-transform: uppercase;
     font-weight: 600;
+    text-shadow: 0 1px 8px rgba(2, 6, 23, 0.45);
 }
 
 /* Search Box & Autocomplete */
@@ -241,8 +237,11 @@ body {
     height: 48px;
     padding: 5px 6px 5px 14px;
     border-radius: 16px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: var(--glass-card-bg);
+    backdrop-filter: blur(16px) saturate(135%);
+    -webkit-backdrop-filter: blur(16px) saturate(135%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 8px 24px rgba(2, 6, 23, 0.22);
     transition: var(--transition-smooth);
 }
 
@@ -392,8 +391,10 @@ body {
     height: 42px;
     padding: 0 14px;
     border-radius: 13px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: var(--glass-card-bg);
+    backdrop-filter: blur(16px) saturate(135%);
+    -webkit-backdrop-filter: blur(16px) saturate(135%);
     color: var(--text-primary);
     font-family: inherit;
     font-size: 0.86rem;
@@ -402,11 +403,12 @@ body {
     align-items: center;
     gap: 7px;
     cursor: pointer;
+    box-shadow: 0 6px 18px rgba(2, 6, 23, 0.2);
     transition: var(--transition-smooth);
 }
 
 .btn-glass:hover {
-    background: rgba(255, 255, 255, 0.16);
+    background: var(--glass-card-hover);
     transform: translateY(-1px);
 }
 
@@ -419,10 +421,13 @@ body {
 
 .unit-toggle {
     display: flex;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: var(--glass-card-bg);
+    backdrop-filter: blur(16px) saturate(135%);
+    -webkit-backdrop-filter: blur(16px) saturate(135%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 13px;
     padding: 3px;
+    box-shadow: 0 6px 18px rgba(2, 6, 23, 0.2);
 }
 
 .unit-btn {
@@ -533,8 +538,10 @@ body {
     gap: 7px;
     padding: 6px 12px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.075);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: var(--glass-card-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     color: var(--text-secondary);
     font-size: 0.82rem;
     font-weight: 500;
@@ -664,14 +671,17 @@ body {
     font-size: clamp(1.45rem, 2.5vw, 2rem);
     font-weight: 700;
     letter-spacing: -0.02em;
+    text-shadow: 0 2px 14px rgba(2, 6, 23, 0.45);
 }
 
 .fav-btn {
     width: 36px;
     height: 36px;
     border-radius: 11px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: var(--glass-card-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     color: var(--text-muted);
     font-size: 1.15rem;
     cursor: pointer;
@@ -710,7 +720,9 @@ body {
     font-weight: 500;
     line-height: 1.4;
     border: 1px solid rgba(251, 191, 36, 0.42);
-    background: rgba(245, 158, 11, 0.14);
+    background: rgba(245, 158, 11, 0.18);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     color: #fef3c7;
     animation: fadeSlide 0.3s ease;
 }
@@ -741,8 +753,10 @@ body {
 .meta-pill {
     padding: 6px 12px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: var(--glass-card-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     font-size: 0.82rem;
     color: var(--text-secondary);
 }
@@ -753,12 +767,14 @@ body {
 
 .glass-card {
     background: var(--glass-card-bg);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
     border: 1px solid var(--glass-border);
     border-radius: var(--radius-lg);
     padding: 22px;
     min-width: 0;
     max-width: 100%;
-    box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     transition: border-color 0.3s ease, background 0.3s ease, transform 0.3s ease;
 }
 
@@ -824,7 +840,7 @@ body {
     flex-direction: column;
     justify-content: space-between;
     gap: 18px;
-    background: linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04));
+    background: linear-gradient(155deg, rgba(15, 23, 42, 0.58), rgba(10, 16, 34, 0.44));
     position: relative;
     overflow: hidden;
 }
@@ -1113,6 +1129,8 @@ body {
 
 .metric-card {
     background: var(--glass-card-bg);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
     border: 1px solid var(--glass-border);
     border-radius: var(--radius-md);
     padding: 16px;
@@ -1120,6 +1138,7 @@ body {
     flex-direction: column;
     justify-content: space-between;
     gap: 10px;
+    box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     transition: var(--transition-smooth);
 }
 
@@ -1811,8 +1830,7 @@ body {
     }
 
     .container {
-        padding: 16px 12px;
-        border-radius: 22px;
+        padding: 0;
     }
 
     .glass-card {
