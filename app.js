@@ -134,15 +134,21 @@ const WeatherFX = (() => {
                     drift: -1.6 - Math.random() * 0.8,
                 });
             }
-        } else if (mode === "snow") {
-            for (let i = 0; i < 85; i++) {
+        } else if (mode === "snow" || mode === "snow-flurries") {
+            const count = mode === "snow" ? 120 : 60;
+            for (let i = 0; i < count; i++) {
+                const isCrystal = i % 5 === 0;
                 particles.push({
                     x: Math.random() * width,
                     y: Math.random() * height,
-                    r: 1.5 + Math.random() * 3.5,
-                    speedY: 0.6 + Math.random() * 1.4,
+                    r: isCrystal ? 4 + Math.random() * 4 : 1.5 + Math.random() * 3.5,
+                    speedY: (mode === "snow" ? 0.7 : 0.45) + Math.random() * 1.4,
+                    driftX: (Math.random() - 0.35) * 0.4,
                     phase: Math.random() * Math.PI * 2,
-                    opacity: 0.35 + Math.random() * 0.55,
+                    rot: Math.random() * Math.PI * 2,
+                    rotSpeed: (Math.random() - 0.5) * 0.02,
+                    opacity: 0.35 + Math.random() * 0.58,
+                    isCrystal,
                 });
             }
         } else if (mode === "clear-night" || mode === "deep-night") {
@@ -224,19 +230,39 @@ const WeatherFX = (() => {
                         p.x = Math.random() * (width + 60);
                     }
                 }
-            } else if (mode === "snow") {
+            } else if (mode === "snow" || mode === "snow-flurries") {
                 for (const p of particles) {
                     p.phase += 0.02;
+                    p.rot += p.rotSpeed;
                     p.y += p.speedY;
-                    p.x += Math.sin(p.phase) * 0.65;
-                    if (p.y > height + 10) {
-                        p.y = -10;
+                    p.x += Math.sin(p.phase) * 0.65 + p.driftX;
+                    if (p.y > height + 14) {
+                        p.y = -14;
                         p.x = Math.random() * width;
                     }
-                    ctx.fillStyle = `rgba(255, 255, 255, ${p.opacity})`;
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                    ctx.fill();
+                    if (p.x > width + 14) p.x = -14;
+                    if (p.x < -14) p.x = width + 14;
+
+                    if (p.isCrystal) {
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(p.rot);
+                        ctx.strokeStyle = `rgba(240, 249, 255, ${p.opacity})`;
+                        ctx.lineWidth = 1.1;
+                        for (let arm = 0; arm < 3; arm++) {
+                            ctx.beginPath();
+                            ctx.moveTo(-p.r, 0);
+                            ctx.lineTo(p.r, 0);
+                            ctx.stroke();
+                            ctx.rotate(Math.PI / 3);
+                        }
+                        ctx.restore();
+                    } else {
+                        ctx.fillStyle = `rgba(248, 250, 252, ${p.opacity})`;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
                 }
             } else if (mode === "clear-night" || mode === "deep-night") {
                 for (const p of particles) {
@@ -766,18 +792,33 @@ function setLoading(isLoading) {
 // ATMOSPHERE & THEME ENGINE
 // =====================================================
 
-function applyAtmosphere(conditionMain = "Clear", isDay = true) {
+function isSnowZoneClimate(conditionMain = "", description = "", tempC = 15, lat = 0) {
+    const c = conditionMain.toLowerCase();
+    const desc = description.toLowerCase();
+    if (c.includes("snow") || desc.includes("sleet") || desc.includes("blizzard")) return "snow";
+    if (!c.includes("rain") && !c.includes("drizzle") && !c.includes("thunder")) {
+        if (tempC <= 0 || (Math.abs(lat) >= 60 && tempC <= 2)) return "snow-flurries";
+    }
+    return null;
+}
+
+function applyAtmosphere(conditionMain = "Clear", isDay = true, meta = {}) {
     dom.bg.className = "";
+    const c = conditionMain.toLowerCase();
+    const snowType = isSnowZoneClimate(conditionMain, meta.description || "", meta.tempC ?? 15, meta.lat ?? 0);
 
     if (state.themeMode === "night") {
         dom.bg.classList.add("bg-deep-night");
-        WeatherFX.setMode(conditionMain.toLowerCase().includes("rain") ? "rain" : "deep-night");
+        const nightFx =
+            c.includes("thunder") ? "thunder" :
+            c.includes("rain") || c.includes("drizzle") ? "rain" :
+            snowType || "deep-night";
+        WeatherFX.setMode(nightFx);
         dom.themeIcon.textContent = "🌙";
         return;
     }
 
     dom.themeIcon.textContent = "✨";
-    const c = conditionMain.toLowerCase();
 
     if (c.includes("thunder")) {
         dom.bg.classList.add("bg-thunder");
@@ -785,9 +826,9 @@ function applyAtmosphere(conditionMain = "Clear", isDay = true) {
     } else if (c.includes("rain") || c.includes("drizzle")) {
         dom.bg.classList.add("bg-rain");
         WeatherFX.setMode("rain");
-    } else if (c.includes("snow")) {
-        dom.bg.classList.add("bg-snow");
-        WeatherFX.setMode("snow");
+    } else if (snowType) {
+        dom.bg.classList.add(isDay ? "bg-snow" : "bg-snow-night");
+        WeatherFX.setMode(snowType);
     } else if (c.includes("mist") || c.includes("fog") || c.includes("haze") || c.includes("smoke")) {
         dom.bg.classList.add("bg-mist");
         WeatherFX.setMode("mist");
@@ -1118,7 +1159,11 @@ function renderAll() {
     const list = state.forecastData.list;
     const isDay = isDaytimeAt(current.dt, current.sys?.sunrise, current.sys?.sunset);
 
-    applyAtmosphere(current.weather[0].main, isDay);
+    applyAtmosphere(current.weather[0].main, isDay, {
+        description: current.weather[0].description,
+        tempC: current.main.temp,
+        lat: current.coord.lat,
+    });
     WeatherAudio.setWeather(current.weather[0].main, isDay, current.wind?.speed ?? 3);
     renderCityBanner(current);
     renderAlertBanner(current, list);
@@ -2192,7 +2237,11 @@ function bindEvents() {
                 state.currentData.sys?.sunrise,
                 state.currentData.sys?.sunset
             );
-            applyAtmosphere(state.currentData.weather[0].main, isDay);
+            applyAtmosphere(state.currentData.weather[0].main, isDay, {
+                description: state.currentData.weather[0].description,
+                tempC: state.currentData.main.temp,
+                lat: state.currentData.coord.lat,
+            });
         } else {
             applyAtmosphere("Clear", true);
         }

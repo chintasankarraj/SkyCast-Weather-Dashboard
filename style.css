@@ -140,6 +140,10 @@ body {
     background: linear-gradient(160deg, #1e3a5f 0%, #3b608c 50%, #6488b4 100%);
 }
 
+.bg-snow-night {
+    background: linear-gradient(160deg, #061121 0%, #0f2540 52%, #1b3b5c 100%);
+}
+
 .bg-mist {
     background: linear-gradient(160deg, #1f2937 0%, #374151 50%, #4b5563 100%);
 }
