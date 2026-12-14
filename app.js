@@ -86,7 +86,6 @@ const dom = {
     hourlyPrev: document.getElementById("hourlyPrev"),
     hourlyNext: document.getElementById("hourlyNext"),
     forecastDiv: document.getElementById("forecast"),
-    dayDetailDrawer: document.getElementById("dayDetailDrawer"),
     mapSubtitle: document.getElementById("mapSubtitle"),
     mapLegend: document.getElementById("mapLegend"),
     recenterMapBtn: document.getElementById("recenterMapBtn"),
@@ -1698,26 +1697,29 @@ function renderForecastOutlook(list) {
             const selected = state.selectedDayKey === day.key;
 
             return `
-            <div class="forecast-row ${selected ? "selected" : ""}" data-day-key="${day.key}" role="button" tabindex="0">
-                <div class="f-day-col">
-                    <strong>${dayName}</strong>
-                    <span>${dateSub}</span>
-                </div>
-                <div class="f-icon-col">
-                    ${getWeatherSVG(midSlot.weather[0].main, true)}
-                </div>
-                <div class="f-pop-col">
-                    ${maxPop > 5 ? `💧 ${maxPop}%` : `<span style="opacity:0.45;">—</span>`}
-                </div>
-                <div class="f-bar-wrap">
-                    <span class="f-temp-min">${formatTemp(minC)}</span>
-                    <div class="thermal-track">
-                        <div class="thermal-fill" style="left:${leftPct.toFixed(1)}%; width:${widthPct.toFixed(1)}%;"></div>
+            <div class="forecast-item">
+                <div class="forecast-row ${selected ? "selected" : ""}" data-day-key="${day.key}" role="button" tabindex="0" aria-expanded="${selected}">
+                    <div class="f-day-col">
+                        <strong>${dayName}</strong>
+                        <span>${dateSub}</span>
                     </div>
-                    <span class="f-temp-max">${formatTemp(maxC)}</span>
+                    <div class="f-icon-col">
+                        ${getWeatherSVG(midSlot.weather[0].main, true)}
+                    </div>
+                    <div class="f-pop-col">
+                        ${maxPop > 5 ? `💧 ${maxPop}%` : `<span style="opacity:0.45;">—</span>`}
+                    </div>
+                    <div class="f-bar-wrap">
+                        <span class="f-temp-min">${formatTemp(minC)}</span>
+                        <div class="thermal-track">
+                            <div class="thermal-fill" style="left:${leftPct.toFixed(1)}%; width:${widthPct.toFixed(1)}%;"></div>
+                        </div>
+                        <span class="f-temp-max">${formatTemp(maxC)}</span>
+                    </div>
+                    <div class="f-cond-col">${midSlot.weather[0].description}</div>
+                    <div class="f-chevron">›</div>
                 </div>
-                <div class="f-cond-col">${midSlot.weather[0].description}</div>
-                <div class="f-chevron">›</div>
+                ${selected ? buildDayDetailHTML(day) : ""}
             </div>`;
         })
         .join("");
@@ -1728,7 +1730,6 @@ function renderForecastOutlook(list) {
             const key = row.dataset.dayKey;
             state.selectedDayKey = state.selectedDayKey === key ? null : key;
             renderForecastOutlook(list);
-            renderDayDetailDrawer(days);
         };
         row.addEventListener("click", toggleDay);
         row.addEventListener("keydown", (e) => {
@@ -1738,23 +1739,9 @@ function renderForecastOutlook(list) {
             }
         });
     });
-
-    renderDayDetailDrawer(days);
 }
 
-function renderDayDetailDrawer(days) {
-    if (!state.selectedDayKey) {
-        dom.dayDetailDrawer.classList.add("hidden");
-        dom.dayDetailDrawer.innerHTML = "";
-        return;
-    }
-
-    const day = days.find((d) => d.key === state.selectedDayKey);
-    if (!day) {
-        dom.dayDetailDrawer.classList.add("hidden");
-        return;
-    }
-
+function buildDayDetailHTML(day) {
     const headerDate = new Date((day.dt + state.cityTimezone) * 1000).toLocaleDateString("en-US", {
         weekday: "long",
         month: "short",
@@ -1762,29 +1749,30 @@ function renderDayDetailDrawer(days) {
         timeZone: "UTC",
     });
 
-    dom.dayDetailDrawer.innerHTML = `
-        <div class="drawer-title">Detailed 3-Hour Breakdown • ${headerDate}</div>
-        <div class="drawer-grid">
-            ${day.slots
-                .map((slot) => {
-                    const tStr = formatLocalTimeFromOffset(slot.dt, state.cityTimezone, {
-                        hour: "numeric",
-                        hour12: true,
-                    });
-                    const isSlotDay = slot.sys?.pod !== "n";
-                    const pop = Math.round((slot.pop || 0) * 100);
-                    return `
-                    <div class="drawer-slot">
-                        <div class="slot-time mono">${tStr}</div>
-                        <div style="width:30px;height:30px;margin:0 auto;">${getWeatherSVG(slot.weather[0].main, isSlotDay)}</div>
-                        <div class="slot-temp mono">${formatTemp(slot.main.temp)}</div>
-                        <div class="slot-meta">${pop}% rain • ${formatWindSpeed(slot.wind.speed)}</div>
-                    </div>`;
-                })
-                .join("")}
+    return `
+        <div class="day-detail-drawer">
+            <div class="drawer-title">Detailed 3-Hour Breakdown • ${headerDate}</div>
+            <div class="drawer-grid">
+                ${day.slots
+                    .map((slot) => {
+                        const tStr = formatLocalTimeFromOffset(slot.dt, state.cityTimezone, {
+                            hour: "numeric",
+                            hour12: true,
+                        });
+                        const isSlotDay = slot.sys?.pod !== "n";
+                        const pop = Math.round((slot.pop || 0) * 100);
+                        return `
+                        <div class="drawer-slot">
+                            <div class="slot-time mono">${tStr}</div>
+                            <div style="width:30px;height:30px;margin:0 auto;">${getWeatherSVG(slot.weather[0].main, isSlotDay)}</div>
+                            <div class="slot-temp mono">${formatTemp(slot.main.temp)}</div>
+                            <div class="slot-meta">${pop}% rain • ${formatWindSpeed(slot.wind.speed)}</div>
+                        </div>`;
+                    })
+                    .join("")}
+            </div>
         </div>
     `;
-    dom.dayDetailDrawer.classList.remove("hidden");
 }
 
 // =====================================================

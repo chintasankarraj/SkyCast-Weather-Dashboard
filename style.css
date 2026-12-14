@@ -1379,9 +1379,17 @@ body {
     transform: translateX(3px);
 }
 
+.forecast-item {
+    display: flex;
+    flex-direction: column;
+}
+
 .forecast-row.selected {
     background: rgba(96, 165, 250, 0.16);
     border-color: rgba(96, 165, 250, 0.48);
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-color: rgba(96, 165, 250, 0.2);
 }
 
 .f-day-col strong {
@@ -1475,11 +1483,12 @@ body {
 }
 
 .day-detail-drawer {
-    margin-top: 14px;
+    margin-top: 0;
     padding: 16px;
-    border-radius: 16px;
-    background: rgba(15, 23, 42, 0.45);
-    border: 1px solid rgba(96, 165, 250, 0.3);
+    border-radius: 0 0 16px 16px;
+    background: rgba(15, 23, 42, 0.52);
+    border: 1px solid rgba(96, 165, 250, 0.48);
+    border-top: none;
     animation: fadeSlide 0.25s ease;
 }
 
