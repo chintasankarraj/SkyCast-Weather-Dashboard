@@ -2,160 +2,272 @@
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>SkyCast | Weather Dashboard</title>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyCast | Atmospheric Weather Cockpit</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body>
-<div id="weatherBackground"></div>
-<div id="rainContainer"></div>
+<body class="theme-clear-day">
+    <!-- Dynamic Atmospheric Backdrop -->
+    <div id="weatherBackground" class="bg-clear-day" aria-hidden="true"></div>
+    <canvas id="weatherCanvas" aria-hidden="true"></canvas>
+    <div class="ambient-glow ambient-glow-1" aria-hidden="true"></div>
+    <div class="ambient-glow ambient-glow-2" aria-hidden="true"></div>
 
+    <!-- Floating Toast Notification -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-<div class="container">
-
-    
-<div class="header">
-
-    <h1 class="logo">
-        ⛅ SkyCast
-    </h1>
-
-    <p class="tagline">
-        Real-Time Weather Dashboard
-    </p>
-
-</div>
-
-    <div class="top-bar">
-
-        <input
-            id="city"
-            type="text"
-            placeholder="Search city..."
-        >
-
-        <button
-            id="searchBtn"
-            title="Search Weather">
-            Get Weather
-        </button>
-
-        <button
-            id="locationBtn"
-            title="Current Location">
-            📍
-        </button>
-<!-- 
-        <button
-            id="themeBtn"
-            title="Toggle Theme">
-            🌙
-        </button> -->
-
-    </div>
-
-    <div id="loader">
-
-        <div class="spinner"></div>
-
-        <p>Loading weather...</p>
-
-    </div>
-
-    <h2 id="cityName"></h2>
-
-<div class="dashboard">
-
-    <!-- Left Side -->
-    <div class="left-panel">
-
-        <div class="text-blur">
-            <div id="current"></div>
-            <div id="sunInfo"></div>
-           
-        </div>
-
-    </div>
-
-    <!-- Right Side -->
-    <div class="right-panel">
-
-        <div class="text-blur">
-
-            <div class="chart-title">
-                🌡 Temperature Trend
+    <div class="container">
+        <!-- Top Navigation & Command Bar -->
+        <header class="app-header">
+            <div class="brand-group">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="16" cy="15" r="7" fill="url(#brandSun)" />
+                        <path d="M13 28H29C32.3137 28 35 25.3137 35 22C35 18.8751 32.6075 16.3085 29.5559 16.026C28.5679 12.5484 25.3711 10 21.5714 10C16.9951 10 13.2857 13.7094 13.2857 18.2857C13.2857 18.5453 13.2977 18.8021 13.321 19.0556C10.8588 19.4573 9 21.5944 9 24.1429C9 26.2731 10.7909 28 13 28Z" fill="url(#brandCloud)" />
+                        <defs>
+                            <linearGradient id="brandSun" x1="9" y1="8" x2="23" y2="22" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#FDE047" />
+                                <stop offset="1" stop-color="#F97316" />
+                            </linearGradient>
+                            <linearGradient id="brandCloud" x1="9" y1="10" x2="35" y2="28" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#FFFFFF" stop-opacity="0.98" />
+                                <stop offset="1" stop-color="#CBD5E1" stop-opacity="0.88" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="logo">SkyCast</h1>
+                    <p class="tagline">Atmospheric Intelligence</p>
+                </div>
             </div>
 
-            <div class="chart-container">
-                <canvas id="tempChart"></canvas>
+            <div class="search-wrapper">
+                <div class="search-box">
+                    <span class="search-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8" />
+                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                        </svg>
+                    </span>
+                    <input
+                        id="city"
+                        type="text"
+                        placeholder="Search city, region, or country..."
+                        autocomplete="off"
+                        aria-label="Search city"
+                    >
+                    <kbd class="kbd-hint" title="Press / to focus search">/</kbd>
+                    <button id="clearSearchBtn" class="icon-clear hidden" type="button" title="Clear search" aria-label="Clear search">
+                        ×
+                    </button>
+                    <button id="searchBtn" class="btn-primary" type="button" title="Search Weather">
+                        Search
+                    </button>
+                </div>
+                <ul id="searchSuggestions" class="suggestions-dropdown hidden" role="listbox" aria-label="City suggestions"></ul>
             </div>
-             <div id="aqiInfo"></div>
 
+            <div class="header-controls">
+                <button id="locationBtn" class="btn-glass" type="button" title="Use Current Location" aria-label="Use current location">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="3 11 22 2 13 21 11 13 3 11" />
+                    </svg>
+                    <span class="btn-label">Locate</span>
+                </button>
+
+                <div class="unit-toggle" role="group" aria-label="Temperature unit toggle">
+                    <button id="unitC" class="unit-btn active" type="button" data-unit="metric">°C</button>
+                    <button id="unitF" class="unit-btn" type="button" data-unit="imperial">°F</button>
+                </div>
+
+                <button id="themeBtn" class="btn-glass btn-icon-only" type="button" title="Cycle Atmosphere Mode (Auto / Deep Night)" aria-label="Toggle atmosphere mode">
+                    <span id="themeIcon">✨</span>
+                </button>
+
+                <div class="sound-control-wrap">
+                    <button id="soundBtn" class="btn-glass" type="button" title="Toggle Ambient Weather Soundscape" aria-label="Toggle ambient weather sound" aria-pressed="false">
+                        <span id="soundIcon">🔇</span>
+                        <span id="soundLabel" class="btn-label">Sound</span>
+                    </button>
+                    <div id="volumePopover" class="volume-popover hidden" aria-label="Ambient sound volume">
+                        <span class="vol-icon" aria-hidden="true">🔈</span>
+                        <input id="volumeSlider" type="range" min="0" max="100" value="55" aria-label="Ambient volume">
+                        <span id="volumeValue" class="mono">55%</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Saved Pinned & Recent Cities Bar -->
+        <section class="places-bar" aria-label="Saved and recent cities">
+            <div id="favoritesBar" class="chips-group hidden">
+                <span class="chips-label">★ Pinned</span>
+                <div id="favoritesList" class="chips-list"></div>
+            </div>
+            <div id="recentBar" class="chips-group hidden">
+                <span class="chips-label">Recent</span>
+                <div id="historyList" class="chips-list"></div>
+            </div>
+        </section>
+
+        <!-- Loading Overlay -->
+        <div id="loader" class="loader-bar hidden" role="status" aria-live="polite">
+            <div class="spinner"></div>
+            <span>Syncing meteorological data...</span>
         </div>
 
+        <!-- City Banner -->
+        <section id="cityBanner" class="city-banner">
+            <div class="city-title-wrap">
+                <h2 id="cityName">Loading weather...</h2>
+                <button id="favToggleBtn" class="fav-btn" type="button" title="Pin city to favorites" aria-label="Pin city to favorites">
+                    ☆
+                </button>
+                <button id="refreshBtn" class="fav-btn" type="button" title="Refresh weather data" aria-label="Refresh weather data">
+                    ↻
+                </button>
+                <button id="shareBtn" class="fav-btn" type="button" title="Copy weather summary" aria-label="Copy weather summary">
+                    📋
+                </button>
+            </div>
+            <div class="city-meta">
+                <span id="localTime" class="meta-pill mono">--:--</span>
+                <span id="coordBadge" class="meta-pill mono hidden">--° N, --° E</span>
+                <span id="updatedBadge" class="meta-pill mono hidden">Synced</span>
+            </div>
+        </section>
+
+        <!-- Dynamic Weather Advisory Banner -->
+        <section id="alertBanner" class="alert-banner hidden" role="alert"></section>
+
+        <!-- Main Bento Dashboard -->
+        <main class="bento-grid">
+            <!-- Hero Current Weather Card -->
+            <section class="glass-card hero-card">
+                <div id="current" class="current-content"></div>
+                <div id="weatherInsight" class="insight-pill hidden"></div>
+            </section>
+
+            <!-- Interactive Chart + Sun Path Column -->
+            <section class="right-column">
+                <div class="glass-card chart-card">
+                    <div class="card-header-row">
+                        <div>
+                            <h3 class="card-title">24-Hour Telemetry</h3>
+                            <p id="chartSubtitle" class="card-subtitle">Temperature &amp; feels-like curve</p>
+                        </div>
+                        <div class="chart-tabs" role="tablist" aria-label="Chart metrics">
+                            <button class="chart-tab active" data-mode="temp" type="button" role="tab" aria-selected="true">Temp</button>
+                            <button class="chart-tab" data-mode="precip" type="button" role="tab" aria-selected="false">Rain %</button>
+                            <button class="chart-tab" data-mode="wind" type="button" role="tab" aria-selected="false">Wind</button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="tempChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="sub-bento-row">
+                    <!-- Solar Arc Card -->
+                    <div class="glass-card sun-card-panel">
+                        <div class="card-header-row compact">
+                            <h3 class="card-title">Solar Cycle</h3>
+                            <span id="daylightDuration" class="badge-soft mono">--h --m</span>
+                        </div>
+                        <div id="sunInfo"></div>
+                    </div>
+
+                    <!-- Air Quality Index Card -->
+                    <div class="glass-card aqi-card-panel">
+                        <div class="card-header-row compact">
+                            <h3 class="card-title">Air Quality</h3>
+                            <span id="aqiBadge" class="badge-soft">Live AQI</span>
+                        </div>
+                        <div id="aqiInfo"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Atmospheric Metrics Strip -->
+        <section class="metrics-section" aria-label="Atmospheric details">
+            <div id="metricsGrid" class="metrics-grid"></div>
+        </section>
+
+        <!-- Hourly Forecast Timeline -->
+        <section class="glass-card timeline-section">
+            <div class="section-header">
+                <div>
+                    <h3 class="section-heading">Next 24 Hours</h3>
+                    <p class="section-sub">3-hour meteorological intervals</p>
+                </div>
+                <div class="scroll-controls">
+                    <button id="hourlyPrev" class="scroll-arrow" type="button" aria-label="Scroll left">‹</button>
+                    <button id="hourlyNext" class="scroll-arrow" type="button" aria-label="Scroll right">›</button>
+                </div>
+            </div>
+            <div id="hourlyForecast" class="hourly-strip"></div>
+        </section>
+
+        <!-- 5-Day Forecast -->
+        <section class="glass-card forecast-section">
+            <div class="section-header">
+                <div>
+                    <h3 class="section-heading">5-Day Outlook</h3>
+                    <p class="section-sub">Tap any day to inspect detailed 3-hour breakdown</p>
+                </div>
+            </div>
+            <div id="forecast" class="forecast-list"></div>
+            <div id="dayDetailDrawer" class="day-detail-drawer hidden"></div>
+        </section>
+
+        <!-- Live Atmospheric Radar & Weather Map -->
+        <section class="glass-card map-section" aria-label="Interactive weather map">
+            <div class="section-header map-header">
+                <div>
+                    <h3 class="section-heading">Live Atmospheric Map</h3>
+                    <p id="mapSubtitle" class="section-sub">Precipitation &amp; storm radar overlay</p>
+                </div>
+                <div class="map-controls">
+                    <div class="chart-tabs" role="tablist" aria-label="Weather map layers">
+                        <button class="map-layer-tab active" data-layer="precipitation_new" type="button">Rain</button>
+                        <button class="map-layer-tab" data-layer="clouds_new" type="button">Clouds</button>
+                        <button class="map-layer-tab" data-layer="temp_new" type="button">Temp</button>
+                        <button class="map-layer-tab" data-layer="wind_new" type="button">Wind</button>
+                    </div>
+                    <button id="recenterMapBtn" class="btn-glass btn-compact" type="button" title="Re-center map on city">
+                        ⌖ Center
+                    </button>
+                </div>
+            </div>
+            <div class="map-frame">
+                <div id="weatherMap"></div>
+                <div id="mapLegend" class="map-legend">
+                    <span class="legend-title">Rain Intensity</span>
+                    <div class="legend-bar legend-rain"></div>
+                    <div class="legend-labels"><span>Light</span><span>Heavy</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p class="footer-title">⛅ SkyCast Atmospheric Dashboard</p>
+            <p class="footer-text">OpenWeather &amp; Open-Meteo Telemetry • Live Radar Map • Particle Canvas • Chart.js</p>
+            <p class="footer-copy">© 2026 Chintasankarraj • Upgraded Experience</p>
+        </footer>
     </div>
 
-</div>
-
-<div class="hourly-section">
-
-    <h3>⏰ Next 24 Hours</h3>
-
-    <div id="hourlyForecast"></div>
-
-</div>
-
-<div class="forecast-section">
-
-    <h3>📅 5-Day Forecast</h3>
-
-    <div id="forecast"></div>
-
-</div>
-<!-- Recent Searches -->
-
-<div class="history-section">
-
-    <h3>🕘 Recent Searches</h3>
-
-    <div id="historyList"></div>
-
-</div>
-
-<footer class="footer">
-
-    <p class="footer-title">
-
-        ⛅ SkyCast v1.0
-
-    </p>
-
-    <p class="footer-text">
-
-        Built with ❤️ using HTML • CSS • JavaScript • OpenWeather API • Chart.js
-
-    </p>
-
-    <p class="footer-copy">
-
-        © 2026 Chintasankarraj
-
-    </p>
-
-</footer>
-
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="app.js"></script>
-
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="app.js"></script>
 </body>
 
 </html>
